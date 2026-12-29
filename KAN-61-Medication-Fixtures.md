@@ -1,10 +1,10 @@
 # KAN-61 · Disposable medication history fixtures
 
-Use only generated, isolated MySQL 8.4 targets. These partial supplies lack KAN-69 stock movements. Never import them into pms_dev. The API owns all four EF migrations. This repository contains fixture expectations only.
+Use only generated, isolated MySQL 8.4 targets. These partial supplies lack KAN-69 stock movements. Never import them into pms_dev. The API owns the EF migrations. This repository contains fixture expectations only.
 
 ## Preparation
 
-Follow the API README through CustomerHttpRoundTrip on each fresh schema. The fourth migration, MedicationHistory, adds four tables. Check 19 InnoDB tables including migration history and binary collation on all ten new identifiers or source references. Use the temporary migration identity as the disposable fixture writer. Give the runtime identity SELECT only on each new table. With that identity check that even zero-row INSERT, UPDATE and DELETE attempts fail for all four tables.
+Follow the API README through CustomerHttpRoundTrip on each fresh schema. The fourth migration, MedicationHistory, adds four tables. Expect 19 InnoDB tables at migration four or 20 with KAN-57, including migration history, and binary collation on all ten new identifiers or source references. Use the temporary migration identity as the disposable fixture writer. Give the runtime identity SELECT only on each new table. With that identity check that even zero-row INSERT, UPDATE and DELETE attempts fail for all four tables.
 
 Run `dotnet test --no-build --filter FullyQualifiedName~MedicationPersistenceRoundTrip` from the API repository. Run once per target after the earlier filters. The test checks the target UUID, schema and account before writing.
 
