@@ -1,0 +1,49 @@
+name: Database CI
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-db-fixtures:
+    name: Validate DB docs, reconciliation SQL, and _audit grants on MySQL 8.4
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout database repository
+        uses: actions/checkout@v4
+
+      - name: Checkout authoritative API schema repository
+        uses: actions/checkout@v4
+        with:
+          repository: EnterpriseSystems-2026/prescription-management-api
+          ref: main
+          path: _api
+
+      - name: Setup .NET SDK from API global.json
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: _api/global.json
+
+      - name: Build API for authoritative EF migrations
+        working-directory: _api
+        run: |
+          dotnet tool restore
+          dotnet restore --locked-mode
+          dotnet build -c Release --no-restore -warnaserror
+
+      - name: Validate fixture docs, reconciliation SQL, and _audit grant on ephemeral MySQL 8.4
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x scripts/ci/validate-db-fixtures.sh
+          ./scripts/ci/validate-db-fixtures.sh _api
