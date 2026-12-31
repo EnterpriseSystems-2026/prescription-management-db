@@ -8,6 +8,19 @@ The API repository owns EF Core Code First migrations and the model snapshot. Ke
 
 ## Disposable synthetic setup
 
+### Windows PowerShell
+
+From this checkout with the API and docs alongside it, use PowerShell 7.4+, Node 24, the API's pinned .NET SDK and MySQL Community Server 8.4 binaries. No installed service is needed. Run one of the following commands.
+
+```powershell
+./scripts/setup.ps1 counter
+./scripts/setup.ps1 reporting
+```
+
+The [Windows runner](scripts/setup.ps1) looks under `$env:LOCALAPPDATA\Programs\EnterpriseSystems-2026\mysql84\bin`. Pass `-MySqlBin` for another binaries directory. It creates a new temporary data directory, selects a free loopback port and verifies its own server UUID and TLS CA. It uses the same [grant template](scripts/grants.sql.in) and seed as CI. It checks all 21 table checksums on replay and counts receipts and audit events. Add `-VerifyOnly` to tear down immediately after these checks. Otherwise keep the terminal open until finished, then press Enter.
+
+### Linux and CI
+
 Use Linux with Docker Engine (host networking, loopback port 13306 free), Bash, MySQL 8 client, OpenSSL, Python 3, Node 24 and the .NET SDK from the API global.json. Check out the API and docs as sibling repositories. From this repository run one command per disposable profile.
 
 ```bash
@@ -16,7 +29,11 @@ bash scripts/setup.sh counter
 bash scripts/setup.sh reporting
 ```
 
-Supply a throwaway password of 16+ characters at the hidden prompt or through PMS_TEST_PASSWORD. The [runner](scripts/ci/validate-db-fixtures.sh) creates its own TLS MySQL 8.4 container, migrates through the API, runs the [generator](scripts/seed.mjs) twice and checks counts, table checksums, ten SQL queries and grants. It prints restricted client file paths for use in another terminal. Keep those files private. Enter ends the session and verifies schema and account removal. No external database option is supported. Avoid logging generated SQL or copying it to another instance.
+Supply a throwaway password of 16+ characters at the hidden prompt or through PMS_TEST_PASSWORD. The [Linux runner](scripts/ci/validate-db-fixtures.sh) creates its own TLS MySQL 8.4 container, migrates through the API, runs the [generator](scripts/seed.mjs) twice and checks counts, table checksums, ten SQL queries and grants. It prints restricted client file paths for use in another terminal. Keep those files private. Enter ends the session and verifies schema and account removal. No external database option is supported. Avoid logging generated SQL or copying it to another instance.
+
+### Using either runner
+
+Use a synthetic password of 16 or more characters at the prompt or set PMS_TEST_PASSWORD only for this process. In another terminal use `mysql --defaults-file="<runtime.cnf path>" <database>`. Use audit.cnf only for audit review. To connect the API, use the runtime client settings in process-only ConnectionStrings__Pms with VerifyCA and the supplied CA file. Set Audit__ReaderPassword separately from audit.cnf. Never commit, print or share those settings. Each run starts fresh.
 
 The [v1 cases](https://github.com/EnterpriseSystems-2026/prescription-management-docs/blob/bdb90ca449646558ab1c98732b962ca2ec53f825/05-development-readiness/Synthetic-test-data.md) use London dates. Use 15 January 2027 for counter comparisons and 17 January for reports. The runner does not change the API clock. Grants start in 2025 and clinical reviews use 5 December 2026. Repeating the seed preserves existing keys, hashes and balances. Start fresh to reset or change credentials.
 
