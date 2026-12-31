@@ -16,7 +16,11 @@ concurrency:
 
 jobs:
   validate-db-fixtures:
-    name: Validate DB docs, reconciliation SQL, and _audit grants on MySQL 8.4
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [counter, reporting]
+    name: MySQL 8.4 seed and grants (${{ matrix.profile }})
     runs-on: ubuntu-latest
     steps:
       - name: Checkout database repository
@@ -28,6 +32,17 @@ jobs:
           repository: EnterpriseSystems-2026/prescription-management-api
           ref: main
           path: _api
+
+      - uses: actions/checkout@v4
+        with:
+          repository: EnterpriseSystems-2026/prescription-management-docs
+          ref: bdb90ca449646558ab1c98732b962ca2ec53f825
+          path: _docs
+          sparse-checkout: 05-development-readiness/data
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
 
       - name: Setup .NET SDK from API global.json
         uses: actions/setup-dotnet@v4
@@ -46,4 +61,5 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x scripts/ci/validate-db-fixtures.sh
-          ./scripts/ci/validate-db-fixtures.sh _api
+          export PMS_TEST_PASSWORD="$(openssl rand -hex 24)"
+          ./scripts/ci/validate-db-fixtures.sh _api "${{ matrix.profile }}" _docs/05-development-readiness/data/fictional-cases.json
