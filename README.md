@@ -6,6 +6,26 @@ This repository holds MySQL 8.4 setup and fixture guidance for the prototype.
 
 The API repository owns EF Core Code First migrations and the model snapshot. Keep schema changes there so the team has one migration history.
 
+## Disposable synthetic setup
+
+Use Linux with Docker Engine (host networking, loopback port 13306 free), Bash, MySQL 8 client, OpenSSL, Python 3, Node 24 and the .NET SDK from the API global.json. Check out the API and docs as sibling repositories. From this repository run one command per disposable profile.
+
+```bash
+bash scripts/setup.sh counter
+# After cleanup, for the independent report cases
+bash scripts/setup.sh reporting
+```
+
+Supply a throwaway password of 16+ characters at the hidden prompt or through PMS_TEST_PASSWORD. The [runner](scripts/ci/validate-db-fixtures.sh) creates its own TLS MySQL 8.4 container, migrates through the API, runs the [generator](scripts/seed.mjs) twice and checks counts, table checksums, ten SQL queries and grants. It prints restricted client file paths for use in another terminal. Keep those files private. Enter ends the session and verifies schema and account removal. No external database option is supported. Avoid logging generated SQL or copying it to another instance.
+
+The [v1 cases](https://github.com/EnterpriseSystems-2026/prescription-management-docs/blob/bdb90ca449646558ab1c98732b962ca2ec53f825/05-development-readiness/Synthetic-test-data.md) use London dates. Use 15 January 2027 for counter comparisons and 17 January for reports. The runner does not change the API clock. Grants start in 2025 and clinical reviews use 5 December 2026. Repeating the seed preserves existing keys, hashes and balances. Start fresh to reset or change credentials.
+
+- **Counter** uses S001–S011 as usernames, the W2 multi-role override for S005, disabled S008, organisation administrator S009 and unassigned S010. C001 has two prior medicines. A/M101 has 15 physical and 10 usable units, B has 24. This variant sets A/M102 to nine and adds one M103 unit expiring on the reference day.
+- **Reporting** enables S003, S006 and S009 only. P01–P03 contribute six units across three dedicated consumed lots. P04 has failed evidence and no receipt or movement.
+- Runtime has audit INSERT only. The independent runtime-name-plus-`_audit` account can read nine audit columns excluding `target_ref`. Keep migration credentials separate.
+
+## Historical fixture evidence
+
 [KAN-53 · Disposable customer fixtures, access and reconciliation](KAN-53-Customer-Fixtures.md)
 
 [KAN-57 · Disposable stock batch fixtures and reconciliation](KAN-57-Stock-Fixtures.md)
