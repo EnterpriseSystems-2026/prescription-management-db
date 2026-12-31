@@ -12,6 +12,14 @@ The API repository owns EF Core Code First migrations and the model snapshot. Ke
 
 [KAN-61 · Medication history fixtures and isolation](KAN-61-Medication-Fixtures.md)
 
+[KAN-69 · Disposable atomic supply fixtures and movement reconciliation](KAN-69-Supply-Fixtures.md)
+
+[KAN-73 · Disposable audit ordering and restricted access fixtures](KAN-73-Audit-Fixtures.md)
+
+[KAN-77 · Disposable low-stock warning and receipt snapshot fixtures](KAN-77-Warning-Fixtures.md)
+
+[KAN-81 · Disposable prescription report grain and boundary fixtures](KAN-81-Report-Fixtures.md)
+
 [Project documentation and diagrams](https://github.com/EnterpriseSystems-2026/prescription-management-docs/tree/dev) · [Backend API](https://github.com/EnterpriseSystems-2026/prescription-management-api) · [Organisation overview](https://github.com/EnterpriseSystems-2026)
 
 ## Local development baseline
